@@ -71,7 +71,8 @@ $$
 \mathbf{V}_{p1} = \frac{4 V_1}{\pi} \angle 0, \qquad n\mathbf{V}_{s1} = \frac{4 n V_2}{\pi} \angle(-\phi) = \frac{4 n V_2}{\pi}(\cos\phi - j\sin\phi)
 $$
 
-옴의 법칙으로 기본파 전류 페이저 $\mathbf{I_1}$ 을 구하고, 2차측으로 전달되는 평균 전력 $P_2 = \frac{1}{2}\operatorname{Re}\left((n\mathbf{V_{s1}}) \cdot\mathbf{I_1}^{\ast}\right)$ 을 계산한 뒤 출력 전압 $V_2$ 로 나누면 **평균 출력 전류** $I_2$ 공식이 나옵니다.
+옴의 법칙으로 기본파 전류 페이저 $\mathbf{I_1}$ 을 구하고, 2차측으로 전달되는 평균 전력 
+$P_2 = \frac{1}{2}\text{Re}\left((n\mathbf{V_{s1}}) \cdot\mathbf{I_1}^{\ast}\right)$ 을 계산한 뒤 출력 전압 $V_2$ 로 나누면 **평균 출력 전류** $I_2$ 공식이 나옵니다.
 
 $$
 I_2 = \frac{P_2}{V_2} = \frac{8n}{\pi^2} \cdot \frac{V_1 (X_L \sin\phi + R_s \cos\phi) - n V_2 R_s}{R_s^2 + X_L^2}
