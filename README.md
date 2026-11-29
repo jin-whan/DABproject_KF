@@ -44,7 +44,7 @@ $$
 - 직렬 저항: $R_s \approx 0.30\,\Omega$
 
 > **여기서 가장 중요한 물리적 직관**
-> 리액턴스($3.874\,\Omega$)가 저항($0.30\,\Omega$)보다 **13배 가까이 큽니다** ($R_s / X_L \approx 7.7\%$). 즉, 전류의 크기를 결정짓는 데 $L_k$ 의 영향력은 엄청나게 큰 반면, $R_s$ 의 영향력은 아주 미세합니다. 그래서 모델에 $3 \sim 5\%$ 만 오차가 생겨도 $R_s$ 추정치는 **수십~수백 % 씩 크게 틀어지게 됩니다.**
+> 리액턴스($3.874\,\Omega$)가 저항($0.30\,\Omega$)보다 **13배 가까이 큽니다** ($R_s / X_L \approx 7.7$%). 즉, 전류의 크기를 결정짓는 데 $L_k$ 의 영향력은 엄청나게 큰 반면, $R_s$ 의 영향력은 아주 미세합니다. 그래서 모델에 $3 \sim 5$% 만 오차가 생겨도 $R_s$ 추정치는 **수십~수백 % 씩 크게 틀어지게 됩니다.**
 
 ### 1.2 푸리에 급수(Fourier Series)로 구형파를 사인파로 쪼개기
 
@@ -71,7 +71,7 @@ $$
 \mathbf{V}_{p1} = \frac{4 V_1}{\pi} \angle 0, \qquad n\mathbf{V}_{s1} = \frac{4 n V_2}{\pi} \angle(-\phi) = \frac{4 n V_2}{\pi}(\cos\phi - j\sin\phi)
 $$
 
-옴의 법칙으로 기본파 전류 페이저 $\mathbf{I}_1$ 을 구하고, 2차측으로 전달되는 평균 전력 $P_2 = \frac{1}{2}\operatorname{Re}\left((n\mathbf{V}_{s1}) \cdot \mathbf{I}_1^{\ast}\right)$ 을 계산한 뒤 출력 전압 $V_2$ 로 나누면 **평균 출력 전류** $I_2$ 공식이 나옵니다.
+옴의 법칙으로 기본파 전류 페이저 $\mathbf{I_1}$ 을 구하고, 2차측으로 전달되는 평균 전력 $P_2 = \frac{1}{2}\operatorname{Re}\left((n\mathbf{V_{s1}}) \cdot \mathbf{I_1}^{\ast}\right)$ 을 계산한 뒤 출력 전압 $V_2$ 로 나누면 **평균 출력 전류** $I_2$ 공식이 나옵니다.
 
 $$
 I_2 = \frac{P_2}{V_2} = \frac{8n}{\pi^2} \cdot \frac{V_1 (X_L \sin\phi + R_s \cos\phi) - n V_2 R_s}{R_s^2 + X_L^2}
@@ -116,9 +116,9 @@ FHA 어드미턴스 치환은 매우 영리하지만 치명적인 약점이 하�
 - **다중 고조파** ($m = 1, 3, 5$ 합산): $0.07973 + 0.00773 + 0.00206 = 0.08953$ $\to$ **`-0.53%` 오차** (오차가 21배 줄어듦)
 - **확장 다중 고조파** ($m = 1, 3, 5, 7, 9$): $0.09013$ $\to$ **`+0.15%` 오차**
 
-FHA를 쓰면 모델 자체가 전류를 `11%` 나 작게 예측하므로, 칼만 필터는 실제 센서 전류와 억지로 맞추기 위해 $\hat{L}_k$ 를 **실제보다 `11~13%` 나 작게 추정**해 버리고, 남은 오차가 $\hat{R}_s$ 까지 오염시킵니다.
+FHA를 쓰면 모델 자체가 전류를 `11%` 나 작게 예측하므로, 칼만 필터는 실제 센서 전류와 억지로 맞추기 위해 $\hat{L_k}$ 를 **실제보다 `11~13%` 나 작게 추정**해 버리고, 남은 오차가 $\hat{R_s}$ 까지 오염시킵니다.
 
-따라서 Stage 2에서는 $m \in \{1, 3, 5\}$ (선택 시 $1, 3, 5, 7, 9$) 고조파를 모두 합산한 **다중 고조파 관측 식**을 직접 사용합니다.
+따라서 Stage 2에서는 $m \in \lbrace 1, 3, 5 \rbrace$ (선택 시 $1, 3, 5, 7, 9$) 고조파를 모두 합산한 **다중 고조파 관측 식**을 직접 사용합니다.
 
 $$
 h(L_k, R_s) = \sum_{m=1,3,5} \frac{8n}{m^2 \pi^2} \cdot \frac{V_1 \left(m X_L \sin(m \phi_{\text{eff}}) + R_s \cos(m \phi_{\text{eff}})\right) - n V_2 R_s}{R_s^2 + (m X_L)^2}
@@ -126,14 +126,14 @@ $$
 
 이제 각 고조파마다 $Z_m = R_s + j(m X_L)$ 이 다르므로 하나의 $B, G$ 로 묶을 수 없어 **비선형 식**이 되며, 이를 풀기 위해 **확장 칼만 필터(EKF)** 를 도입합니다(3장에서 쉽게 설명합니다).
 
-![다중 고조파 모델의 필요성 및 전압 스위핑 관측성 원리](../figures/fig0b_harmonics_and_observability.png)
+![다중 고조파 모델의 필요성 및 전압 스위핑 관측성 원리](figures/fig0b_harmonics_and_observability.png)
 
 > **위 그림 (a) 읽는 법**
 > 가로축은 위상비 $D_{\text{eff}}$, 세로축은 실제 전류 대비 모델의 예측 오차(%)입니다. 우리 보드의 주 운전 구간(주황 음영: $20 \sim 60\,\text{W}$)에서 빨간 선(FHA $m = 1$)은 **`-10 ~ -14%`** 나 크게 빗나가지만, 파란 선($m = 1, 3, 5$)과 초록 점선($m = 1 \dots 9$)은 **`0%` 선에 딱 붙어 있음**을 한눈에 확인할 수 있습니다.
 
 ---
 
-## 2장. 데드타임 위상 왜곡의 물리 원리 (왜 보정 안 하면 $\hat{R}_s$ 가 300% 망가지는가?)
+## 2장. 데드타임 위상 왜곡의 물리 원리 (왜 보정 안 하면 $\hat{R_s}$ 가 300% 망가지는가?)
 
 ### 2.1 데드타임과 바디 다이오드의 물리 현상
 
@@ -146,7 +146,7 @@ $$
 
 아래 그림은 우리 스위칭 시뮬레이터로 실제 $v_p(t), v_s(t), i_L(t)$ 파형을 확대해서 찍은 것입니다.
 
-![데드타임 구간 전류 극성에 따른 단자 전압 왜곡 메커니즘](../figures/fig0a_deadtime_waveforms.png)
+![데드타임 구간 전류 극성에 따른 단자 전압 왜곡 메커니즘](figures/fig0a_deadtime_waveforms.png)
 
 위 3가지 그림을 왼쪽부터 하나씩 따라가 봅시다 (빨간 음영 = 1차 데드타임 $0 \sim 150\,\text{ns}$, 파란 음영 = 2차 데드타임 $t_\phi \sim t_\phi + 150\,\text{ns}$).
 
@@ -170,7 +170,7 @@ $$
 
 ### 2.2 인덕터 전류 센서 없이 $D_{\text{eff}}$ 를 수학적으로 예측하는 방법 (`deadtime_comp.c`)
 
-우리 보드에는 교류 인덕터 전류 $i_L(t)$ 센서가 없습니다. 대신 현재 알고 있는 $(V_1, V_2, D_0)$ 와 칼만 필터가 추정 중인 $(\hat{L}_k, \hat{R}_s)$ 를 **RL 회로 미분방정식에 넣어 스위칭 시점 전류를 계산**합니다.
+우리 보드에는 교류 인덕터 전류 $i_L(t)$ 센서가 없습니다. 대신 현재 알고 있는 $(V_1, V_2, D_0)$ 와 칼만 필터가 추정 중인 $(\hat{L_k}, \hat{R_s})$ 를 **RL 회로 미분방정식에 넣어 스위칭 시점 전류를 계산**합니다.
 
 #### ① 1차 선형 미분방정식 풀이 (회로이론 1차 RL 과도응답)
 직렬 RL 회로 $L_k \frac{di_L}{dt} + R_s i_L = V_1 \pm n V_2$ 의 해는 지수함수 $e^{-t/\tau}$ ($\tau = L_k / R_s$)입니다. 반주기 대칭 조건 $i_L(T_{hs}) = -i_L(0)$ 을 대입해 정리하면($\alpha = T_{hs}/\tau = \frac{R_s}{2 f_{sw} L_k}$):
@@ -204,7 +204,7 @@ $D_{\text{eff}}$ 가 바뀌면 $i_L$ 도 조금 바뀌고, $i_L$ 이 바뀌면 $
 
 아래 그래프에서 **파란 점(실제 스위칭 시뮬레이션)** 과 **빨간 실선(우리 해석적 보정 모델)** 이 강압·정합·승압 모든 영역에서 빈틈없이 겹치는 것을 볼 수 있습니다.
 
-![데드타임 위상 왜곡 및 해석적 보정 모델 정합성 검증](../figures/fig1_deadtime_phase_distortion.png)
+![데드타임 위상 왜곡 및 해석적 보정 모델 정합성 검증](figures/fig1_deadtime_phase_distortion.png)
 
 ---
 
@@ -224,25 +224,25 @@ $$
 \hat{x}_k = \hat{x}_{k \mid k-1} + \underbrace{K_k}_{\text{Kalman Gain}} \cdot \underbrace{(y_k - \hat{y}_k)}_{\text{Innovation } e_k}
 $$
 
-- 왼쪽의 $\hat{x}_k$ 는 **새 추정값**, $\hat{x}_{k \mid k-1}$ 은 **기존 예측값**, $y_k - \hat{y}_k$ 는 **센서 측정값과 예측 전류의 차이(오차 = 혁신)** 입니다.
+- 왼쪽의 $\hat{x_k}$ 는 **새 추정값**, $\hat{x_{k \mid k-1}}$ 은 **기존 예측값**, $y_k - \hat{y_k}$ 는 **센서 측정값과 예측 전류의 차이(오차 = 혁신)** 입니다.
 - 내 기존 추정치에 자신이 없으면($P$ 큼) $\to$ 칼만 게인 $K_k$ 가 커져서 센서 값 쪽으로 **크게 이동**합니다.
 - 센서 노이즈가 크면($R$ 큼) $\to$ 칼만 게인 $K_k$ 가 작아져서 노이즈에 **흔들리지 않고 천천히 이동**합니다.
 - 한 번 업데이트하고 나면 두 정보를 합쳤으므로 새로운 불확실도 $P_k$ 는 **이전보다 더 작아집니다(확신이 강해짐).**
 
-![칼만 필터와 확장 칼만 필터 직관 다이어그램](../figures/fig0c_kalman_intuition.png)
+![칼만 필터와 확장 칼만 필터 직관 다이어그램](figures/fig0c_kalman_intuition.png)
 
 ### 3.2 칼만 필터 핵심 용어 학부생 번역 사전
 
 | 수학 기호 | 이름 | 전기공학과 학부생 언어로 번역 | 우리 프로젝트에서의 구체적 값 |
 | :---: | :--- | :--- | :--- |
-| $\mathbf{x}_k$ | 상태 벡터 (State) | 우리가 실시간으로 알아내고 싶은 미지수 2개 | Stage 1: $[B, G]^T$, Stage 2: $[L_{k,\mu\text{H}}, R_s]^T$ |
+| $\mathbf{x_k}$ | 상태 벡터 (State) | 우리가 실시간으로 알아내고 싶은 미지수 2개 | Stage 1: $[B, G]^T$, Stage 2: $[L_{k,\mu\text{H}}, R_s]^T$ |
 | $y_k$ | 관측량 (Measurement) | 보드 센서에서 읽은 측정값 (스칼라 1개) | `TMCS1100` 출력 전류 $I_{2,\text{ADC}}$ [A] |
-| $\mathbf{P}_k$ | 오차 공분산 행렬 ($2 \times 2$) | "현재 내 추정치 $\hat{\mathbf{x}}_k$ 가 얼마나 불확실한지" (분산) | 초기 $\mathbf{P}_0 = \operatorname{diag}(4.0,\, 0.50)$ (처음엔 자신 없음) |
-| $\mathbf{Q}$ | 프로세스 노이즈 ($2 \times 2$) | "부품 값이 발열 등으로 미세하게 변할 수 있다"는 여유분 | $\mathbf{Q}_{\text{EKF}} = \operatorname{diag}(10^{-3},\, 10^{-3})$ |
+| $\mathbf{P_k}$ | 오차 공분산 행렬 ($2 \times 2$) | "현재 내 추정치 $\hat{\mathbf{x_k}}$ 가 얼마나 불확실한지" (분산) | 초기 $\mathbf{P_0} = \operatorname{diag}(4.0,\, 0.50)$ (처음엔 자신 없음) |
+| $\mathbf{Q}$ | 프로세스 노이즈 ($2 \times 2$) | "부품 값이 발열 등으로 미세하게 변할 수 있다"는 여유분 | $\mathbf{Q_{\text{EKF}}} = \operatorname{diag}(10^{-3},\, 10^{-3})$ |
 | $R$ | 측정 노이즈 분산 (스칼라) | 전류 센서 + ADC 리플·양자화 노이즈의 크기 ($\sigma_I^2$) | $R = 4 \times 10^{-3}\,\text{A}^2$ ($\sigma_I \approx 63\,\text{mA}$ 등가) |
-| $e_k$ | 혁신 (Innovation) | 실제 전류 $-$ 내 모델이 예측한 전류 ($y_k - \hat{y}_k$) | 추정치가 참값에 도달하면 `0 A` 에 수렴 |
-| $\mathbf{H}_k$ | 관측 행렬 / 야코비안 ($1 \times 2$) | "상태 $\mathbf{x}$ 가 1 변할 때 출력 전류 $I_2$ 가 얼마나 변하는가(기울기)" | $\left[\frac{\partial h}{\partial L_k},\; \frac{\partial h}{\partial R_s}\right]$ |
-| $\mathbf{K}_k$ | 칼만 게인 ($2 \times 1$) | 전류 오차 $e_k$ 를 보고 $L_k$ 와 $R_s$ 를 각각 얼마나 고칠지 | $\mathbf{K}_k = \frac{\mathbf{P}_{k \mid k-1}\mathbf{H}_k^T}{\mathbf{H}_k \mathbf{P}_{k \mid k-1}\mathbf{H}_k^T + R}$ |
+| $e_k$ | 혁신 (Innovation) | 실제 전류 $-$ 내 모델이 예측한 전류 ($y_k - \hat{y_k}$) | 추정치가 참값에 도달하면 `0 A` 에 수렴 |
+| $\mathbf{H_k}$ | 관측 행렬 / 야코비안 ($1 \times 2$) | "상태 $\mathbf{x}$ 가 1 변할 때 출력 전류 $I_2$ 가 얼마나 변하는가(기울기)" | $\left[\frac{\partial h}{\partial L_k},\; \frac{\partial h}{\partial R_s}\right]$ |
+| $\mathbf{K_k}$ | 칼만 게인 ($2 \times 1$) | 전류 오차 $e_k$ 를 보고 $L_k$ 와 $R_s$ 를 각각 얼마나 고칠지 | $\mathbf{K_k} = \frac{\mathbf{P_{k \mid k-1}}\mathbf{H_k}^T}{\mathbf{H_k} \mathbf{P_{k \mid k-1}}\mathbf{H_k}^T + R}$ |
 
 ### 3.3 칼만 필터 1주기(10 ms마다 실행) 5단계 계산 흐름
 
@@ -254,13 +254,13 @@ $$
 \hat{\mathbf{x}}_{k \mid k-1} = \hat{\mathbf{x}}_{k-1}, \qquad \mathbf{P}_{k \mid k-1} = \mathbf{P}_{k-1} + \mathbf{Q}
 $$
 
-**2단계 — 예측 전류와 오차(혁신) 계산:** 현재 추정치로 전류 $\hat{y}_k$ 를 계산하고 실제 센서값 $y_k$ 와 비교합니다.
+**2단계 — 예측 전류와 오차(혁신) 계산:** 현재 추정치로 전류 $\hat{y_k}$ 를 계산하고 실제 센서값 $y_k$ 와 비교합니다.
 
 $$
 e_k = y_k - \hat{y}_k
 $$
 
-**3단계 — 혁신 분산 및 칼만 게인 계산** ($S_k, \mathbf{K}_k$): 관측량이 전류 1개(스칼라)이므로 **무거운 역행렬 연산 없이 그냥 나눗셈 한 번**으로 끝납니다.
+**3단계 — 혁신 분산 및 칼만 게인 계산** ($S_k, \mathbf{K_k}$): 관측량이 전류 1개(스칼라)이므로 **무거운 역행렬 연산 없이 그냥 나눗셈 한 번**으로 끝납니다.
 
 $$
 S_k = \mathbf{H}_k \mathbf{P}_{k \mid k-1} \mathbf{H}_k^T + R, \qquad \mathbf{K}_k = \frac{\mathbf{P}_{k \mid k-1}\mathbf{H}_k^T}{S_k}
@@ -284,15 +284,15 @@ Stage 2의 다중 고조파 전류 공식 $I_2 = h(L_k, R_s)$ 는 **직선이 �
 
 해결책은 학부 1학년 미적분학에서 배운 **1차 테일러 전개(접선 근사)** 입니다.
 
-> "아무리 휘어진 곡선이라도, **현재 추정점** $(\hat{L}_k, \hat{R}_s)$ **아주 근처만 확대하면 접선(직선)과 거의 똑같다!**"
+> "아무리 휘어진 곡선이라도, **현재 추정점** $(\hat{L_k}, \hat{R_s})$ **아주 근처만 확대하면 접선(직선)과 거의 똑같다!**"
 
 $$
 h(L_k, R_s) \approx h(\hat{L}_k, \hat{R}_s) + \underbrace{\frac{\partial h}{\partial L_k}}_{H_1}\cdot (L_k - \hat{L}_k) + \underbrace{\frac{\partial h}{\partial R_s}}_{H_2}\cdot (R_s - \hat{R}_s)
 $$
 
-여기서 2개 변수에 대한 접선 기울기(편미분)를 묶어놓은 행벡터 $\mathbf{H}_k = \begin{bmatrix} \frac{\partial h}{\partial L_k} & \frac{\partial h}{\partial R_s} \end{bmatrix}$ 를 **야코비안(Jacobian)** 이라고 부릅니다.
+여기서 2개 변수에 대한 접선 기울기(편미분)를 묶어놓은 행벡터 $\mathbf{H_k} = \left[\frac{\partial h}{\partial L_k},\; \frac{\partial h}{\partial R_s}\right]$ 를 **야코비안(Jacobian)** 이라고 부릅니다.
 즉, **EKF는 별다른 마법이 아니라 "매 스텝마다 현재 점의 접선 기울기(야코비안)를 새로 미분해서, 그 직선 위에 선형 칼만 필터 공식을 그대로 돌리는 것"** 입니다.
-`fig0c` 오른쪽 그림처럼 전류 오차 $e = y - \hat{y}$ 가 생기면 빨간 접선 기울기를 타고 $\hat{L}_k$ 가 참값($6.165\,\mu\text{H}$) 쪽으로 성큼 다가가고, 몇 번 반복하면 곡선 위의 별표(참값)에 정확히 안착합니다.
+`fig0c` 오른쪽 그림처럼 전류 오차 $e = y - \hat{y}$ 가 생기면 빨간 접선 기울기를 타고 $\hat{L_k}$ 가 참값($6.165\,\mu\text{H}$) 쪽으로 성큼 다가가고, 몇 번 반복하면 곡선 위의 별표(참값)에 정확히 안착합니다.
 
 > **참고:** 다중 고조파 식의 각 항 $h_m = c_m \frac{N_m}{D_m}$ 은 고등학교 미적분의 **몫의 미분법** $\left(\frac{N}{D}\right)' = \frac{N' D - N D'}{D^2}$ 만 쓰면 손으로도 깔끔히 미분됩니다. 코드 `DAB_MultiHarmonic_Eval` 이 정확히 이 몫의 미분법을 계산합니다.
 
@@ -338,7 +338,7 @@ $$
 
 참값 $L_k = 6.165\,\mu\text{H}, R_s = 0.30\,\Omega$ 인 DAB 회로에 일부러 틀린 초기값 $(4.5\,\mu\text{H}, 0.80\,\Omega)$ 을 주고 $20 \to 24 \to 28\,\text{V}$ 스위핑을 수행한 결과입니다.
 
-| 부하 & 데드타임 조건 | 추정기 모델 | $\hat{L}_k$ [$\mu\text{H}$] | $L_k$ 오차 | $\hat{R}_s$ [$\Omega$] | $R_s$ 오차 ([$\text{m}\Omega$]) |
+| 부하 & 데드타임 조건 | 추정기 모델 | $\hat{L_k}$ [$\mu\text{H}$] | $L_k$ 오차 | $\hat{R_s}$ [$\Omega$] | $R_s$ 오차 ([$\text{m}\Omega$]) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | $12\,\Omega$ 중부하, $t_d = 0\,\text{ns}$ | FHA KF (기본파만) | 5.479 | -11.12% | 0.404 | +34.6% (+103.9) |
 | (이상 스위칭 — 고조파 오차만 분리) | MH-EKF $m = 1, 3, 5$ | **6.145** | **-0.33%** | 0.353 | +17.5% (+52.6) |
@@ -358,15 +358,15 @@ $$
 | | MH-EKF $m = 1 \dots 9$ (DT 보정) | **6.191** | **+0.42%** | **0.337** | **+12.4% (+37.2)** |
 
 > **이 표에서 꼭 짚어야 할 핵심 결론 2가지**
-> - **데드타임 보정의 위력**: $18\,\Omega$ 경부하에서 다중 고조파 EKF라도 데드타임 보정을 끄면 $\hat{R}_s$ 가 **`+336%`** (`1.31 Ω`)로 폭발하지만, 데드타임 보정을 켜는 순간 **`+7.6%`** (`0.323 Ω`)로 오차가 **44배** 줄어듭니다.
-> - **다중 고조파의 위력**: 데드타임 보정을 켜더라도 FHA($m = 1$) 선형 KF는 고조파 절단 오차 때문에 $\hat{L}_k$ 가 항상 **`-11 ~ -13%`** 아래로 치우치지만, 다중 고조파 EKF($m = 1, 3, 5$)는 **`< 1%`** 이내로 참값을 맞춥니다.
+> - **데드타임 보정의 위력**: $18\,\Omega$ 경부하에서 다중 고조파 EKF라도 데드타임 보정을 끄면 $\hat{R_s}$ 가 **`+336%`** (`1.31 Ω`)로 폭발하지만, 데드타임 보정을 켜는 순간 **`+7.6%`** (`0.323 Ω`)로 오차가 **44배** 줄어듭니다.
+> - **다중 고조파의 위력**: 데드타임 보정을 켜더라도 FHA($m = 1$) 선형 KF는 고조파 절단 오차 때문에 $\hat{L_k}$ 가 항상 **`-11 ~ -13%`** 아래로 치우치지만, 다중 고조파 EKF($m = 1, 3, 5$)는 **`< 1%`** 이내로 참값을 맞춥니다.
 
-![Phase 1 FHA KF vs Multi-Harmonic EKF 시계열 비교](../figures/fig2_kf_vs_ekf_comparison.png)
+![Phase 1 FHA KF vs Multi-Harmonic EKF 시계열 비교](figures/fig2_kf_vs_ekf_comparison.png)
 
 > **위 그림 읽는 법**
 > 맨 위 초록색 세로 음영이 **Settling Gate가 켜진 구간**입니다 (전압이 계단식으로 변하는 과도 구간에서는 음영이 꺼지며 필터 업데이트를 자동으로 멈춥니다). 왼쪽($12\,\Omega$)과 오른쪽($18\,\Omega$) 모두에서 회색·보라 점선(미보정)은 크게 빗나가고, 주황선(FHA 보정)은 $L_k$ 가 `5.4 uH` 에 머무는 반면, **파란선과 초록선(다중 고조파 EKF + 데드타임 보정)** 만 검은 점선(참값 `6.165 uH`, `0.30 Ω`)에 정확히 달라붙습니다.
 
-### 4.2 파라미터 변동 테스트 ($L_k \in \{5.0, 6.165, 7.5\}\,\mu\text{H}$, $R_s \in \{0.10, 0.30, 0.60\}\,\Omega$)
+### 4.2 파라미터 변동 테스트 ($L_k \in \lbrace 5.0, 6.165, 7.5 \rbrace\,\mu\text{H}$, $R_s \in \lbrace 0.10, 0.30, 0.60 \rbrace\,\Omega$)
 
 | 시나리오 ($t_d = 150\,\text{ns}$) | FHA KF (미보정) $L_k$ / $R_s$ 오차 | FHA KF (DT) $L_k$ / $R_s$ 오차 | MH-EKF 1,3,5 (DT) $L_k$ / $R_s$ 오차 | MH-EKF 1..9 (DT) $L_k$ / $R_s$ 오차 |
 | :--- | :---: | :---: | :---: | :---: |
@@ -377,7 +377,7 @@ $$
 | $L_k = 6.165\,\mu\text{H}, R_s = 0.60\,\Omega$ ($14\,\Omega$) | -15.9% / +38.2% | -13.4% / +2.3% | **-1.99% / +10.0%** ($+60\,\text{m}\Omega$) | **-0.76% / +6.9%** ($+42\,\text{m}\Omega$) |
 | $L_k = 6.165\,\mu\text{H}, R_s = 0.30\,\Omega$ ($18\,\Omega$ 경부하) | -33.9% / +270.2% | -13.1% / -11.2% | **-0.89% / +5.7%** ($+17\,\text{m}\Omega$) | **+0.72% / +8.2%** ($+25\,\text{m}\Omega$) |
 
-![파라미터 변동 오차 비교](../figures/fig3_parameter_sweep_errors.png)
+![파라미터 변동 오차 비교](figures/fig3_parameter_sweep_errors.png)
 
 ### 4.3 극단 초기값 수렴성 및 실제 Altair PSIM 데이터셋(`dab_tps_dataset_clean.csv`) 직접 검증
 
@@ -388,7 +388,7 @@ $$
   - **`MH-EKF 1,3,5 (DT 보정)`**: **`6.797 uH`** (`+0.70%`), `Rs = 1.250 Ω` (다이오드 순방향 전압강하 $0.85\,\text{V}$ 및 $L_m$·커패시터 등가 손실까지 $R_{s,\text{eff}}$ 로 포착)
   - **`MH-EKF 1..9 (DT 보정)`**: **`6.785 uH`** (`+0.52%`), `Rs = 1.223 Ω`
 
-![초기값 수렴성 및 실제 PSIM 데이터셋 검증](../figures/fig4_init_convergence_and_psim.png)
+![초기값 수렴성 및 실제 PSIM 데이터셋 검증](figures/fig4_init_convergence_and_psim.png)
 
 ### 4.4 Phase 2 — 순수 C99 (`float32`, PSIM TCC) 100 kHz 전주기 스위칭 폐루프 검증
 
@@ -396,7 +396,7 @@ Python(64비트 `float64`)에서 검증한 알고리즘을 STM32 및 PSIM용 순
 
 > **참고 (PSIM TCC 호환성 사전 해결):** PSIM 내장 `tcc 0.9.27` Win64 컴파일러에서 `math.h` 의 `fabsf` 인라인 어셈블리 오류와 중첩 함수 호출 시 `XMM0` 레지스터가 0으로 초기화되는 컴파일러 버그를 사전에 발견하여 `#ifdef __TINYC__` 분기 및 로컬 변수 분리로 STM32·PSIM 양쪽 모두 완벽 호환되게 수정했습니다.
 
-| Phase 2 순수 C99 (`float32`, TCC) 실시간 테스트 케이스 | $\hat{L}_k$ [$\mu\text{H}$] | $L_k$ 오차 | $\hat{R}_s$ [$\Omega$] | $R_s$ 절대오차 [$\text{m}\Omega$] | 게이트 갱신수 |
+| Phase 2 순수 C99 (`float32`, TCC) 실시간 테스트 케이스 | $\hat{L_k}$ [$\mu\text{H}$] | $L_k$ 오차 | $\hat{R_s}$ [$\Omega$] | $R_s$ 절대오차 [$\text{m}\Omega$] | 게이트 갱신수 |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | `18 Ω`, `150 ns` — FHA KF (미보정) | 4.002 | -35.09% | 1.2480 | +947.6 | 215 |
 | `18 Ω`, `150 ns` — FHA KF (DT 보정) | 5.411 | -12.24% | 0.4302 | +129.8 | 215 |
@@ -409,7 +409,7 @@ Python(64비트 `float64`)에서 검증한 알고리즘을 STM32 및 PSIM용 순
 | `12 Ω`, `300 ns` — MH-EKF 1,3,5 (미보정) | 5.970 | -3.17% | 0.8734 | +573.0 | 260 |
 | **`12 Ω`, `300 ns` — MH-EKF 1,3,5 (DT 보정)** | **6.226** | **+0.98%** | **0.3967** | **+96.3** | 260 |
 
-![Phase 2 순수 C99 실시간 스위칭 폐루프 검증](../figures/fig5_phase2_c99_realtime_sim.png)
+![Phase 2 순수 C99 실시간 스위칭 폐루프 검증](figures/fig5_phase2_c99_realtime_sim.png)
 
 > **위 그림 읽는 법**
 > - **왼쪽 (`18 Ω` 경·중부하)**: 2번째 그래프에서 검은 점선(지령 $D_0$)과 빨간 실선(보정된 $D_{\text{eff}}$) 사이에 `0.03` 만큼 큰 간격이 벌어지는 것을 눈으로 볼 수 있습니다. 이 간격을 보정해 주자 3·4번째 그래프에서 파란선과 주황선(MH-EKF DT 보정)이 참값에 정확히 수렴합니다.
@@ -417,9 +417,9 @@ Python(64비트 `float64`)에서 검증한 알고리즘을 STM32 및 PSIM용 순
 
 ### 4.5 Altair PSIM 회로 연동 파일 (라이선스 활성화 시 즉시 사용)
 
-- **PSIM Simplified C-Block**: [`psim/dab_kf_cblock.c`](../psim/dab_kf_cblock.c) (4입력 `V1, V2, I2, Est_Mode`, 7출력 `D0_full, V2_ref, Lk_uH, Rs_ohm, D_eff, Gate, DT_Mode`)
-- **사전 빌드된 64비트 PSIM General DLL**: [`psim/dab_kf_dll.dll`](../psim/dab_kf_dll.dll) (소스 [`psim/dab_kf_dll.c`](../psim/dab_kf_dll.c))
-- **PSIM Python 자동화 스크립트**: [`psim/run_psim_kf_validation.py`](../psim/run_psim_kf_validation.py)
+- **PSIM Simplified C-Block**: [`psim/dab_kf_cblock.c`](psim/dab_kf_cblock.c) (4입력 `V1, V2, I2, Est_Mode`, 7출력 `D0_full, V2_ref, Lk_uH, Rs_ohm, D_eff, Gate, DT_Mode`)
+- **사전 빌드된 64비트 PSIM General DLL**: [`psim/dab_kf_dll.dll`](psim/dab_kf_dll.dll) (소스 [`psim/dab_kf_dll.c`](psim/dab_kf_dll.c))
+- **PSIM Python 자동화 스크립트**: [`psim/run_psim_kf_validation.py`](psim/run_psim_kf_validation.py)
 
 ---
 
@@ -473,13 +473,13 @@ flowchart LR
 | 변수명 (Live Expressions) | 기본값 | 역할 및 조작법 |
 | :--- | :---: | :--- |
 | `kf_mode` | `3` | `0`: FHA(미보정), `1`: FHA(DT보정), `2`: MH-EKF(미보정), **`3`: MH-EKF(DT보정, 권장)** |
-| `kf_n_harmonics` | `3` | `3`: $m = \{1, 3, 5\}$, `5`: $m = \{1, 3, 5, 7, 9\}$ |
+| `kf_n_harmonics` | `3` | `3`: $m = \lbrace 1, 3, 5 \rbrace$, `5`: $m = \lbrace 1, 3, 5, 7, 9 \rbrace$ |
 | `kf_t_dead_ns` / `kf_t_hw_skew_ns` | `300.0` / `0.0` | 하드웨어 데드타임 [ns] / 오실로스코프로 잰 드라이버·MOSFET 지연 오프셋 [ns] |
 | `kf_lk0_uH` / `kf_rs0_ohm` | `4.0` / `0.05` | 초기값 오차 수렴 시연용 초기 추정치 (`4.0/0.05` 또는 `9.0/1.00`) |
 | `kf_autocal_start` | `0` | `1` 입력(또는 보드 파란 `USER` 버튼 클릭) → 리셋 후 `20→24→28 V` 자동 스위핑 시작 |
 | `V2_ref` / `V_out` / `I_out` | `24.0` | 목표 전압 / 계측 출력 전압 / 계측 출력 전류 |
 | `D0_applied` / `D_eff_est` | — | 지령 반주기 위상비 $D_0$ vs 데드타임 보정된 유효 위상비 $D_{\text{eff}}$ |
-| `Lk_est_uH` / `Rs_est_ohm` | — | **실시간 추정 직렬 인덕턴스** $\hat{L}_k$ [$\mu\text{H}$] 및 **등가 직렬 저항** $\hat{R}_s$ [$\Omega$] |
+| `Lk_est_uH` / `Rs_est_ohm` | — | **실시간 추정 직렬 인덕턴스** $\hat{L_k}$ [$\mu\text{H}$] 및 **등가 직렬 저항** $\hat{R_s}$ [$\Omega$] |
 | `kf_settled` / `kf_dt_mode` | — | Settling Gate 통과 여부(`0/1`) / 현재 데드타임 모드(`0~4`) |
 
 ---
@@ -503,18 +503,18 @@ flowchart LR
 3. 완료 후 `kf_lk0_uH = 9.0`, `kf_rs0_ohm = 1.00` 으로 반대로 틀리게 넣고 한 번 더 실행합니다.
 4. 동일 조건에서 `kf_mode = 0` (FHA 미보정) vs `kf_mode = 3` (MH-EKF 데드타임 보정)을 비교해 포트폴리오 그래프(`bench_*_plot.png`)를 확보합니다.
 
-### 6.3 Step 3 — 물리적 교차 검증: $\hat{L}_k$ 와 $\hat{R}_{s,\text{eff}}$ 에는 무엇이 합산되어 있는가?
+### 6.3 Step 3 — 물리적 교차 검증: $\hat{L_k}$ 와 $\hat{R_{s,\text{eff}}}$ 에는 무엇이 합산되어 있는가?
 
-온라인으로 추정된 $\hat{L}_k, \hat{R}_s$ 는 단품 소자의 DC 저항이 아니라 $100\,\text{kHz}$ **교류 전력이 통과하는 전체 루프의 등가 직렬 임피던스**입니다.
+온라인으로 추정된 $\hat{L_k}, \hat{R_s}$ 는 단품 소자의 DC 저항이 아니라 $100\,\text{kHz}$ **교류 전력이 통과하는 전체 루프의 등가 직렬 임피던스**입니다.
 
 | 추정 파라미터 | 물리적 구성 요소 | 실물 보드 예상치 (100 kHz) | 실측 근거 / 해설 |
 | :--- | :--- | :---: | :--- |
-| $\hat{L}_k$ | 외장 ETD29 인덕터 (`5.562 uH`) + 변압기 누설 (`0.603 uH`) | **`6.165 uH`** (LCR 단품 합) | PCB 배선 루프 인덕턴스 포함 시 실효 **`6.2 ~ 6.75 uH`** |
-| $\hat{R}_{s,\text{eff}}$ — ① MOSFET | 직렬로 동시에 도통하는 4개 MOSFET ($4 \times R_{DS(\text{on})}$) | `50.4 mΩ` (`IRFB3806`) / `72.0 mΩ` (`STP55NF06`) | 발열($60^\circ\text{C}$) 시 약 `1.25배` 상승 |
-| $\hat{R}_{s,\text{eff}}$ — ② 자성체 AC 동손 | 인덕터 + 변압기 리츠선 100 kHz AC 권선 저항 | `100 ~ 250 mΩ` | 변압기 단락 실측 `79.9 mΩ` + 인덕터 AC 저항 |
-| $\hat{R}_{s,\text{eff}}$ — ③ PCB/터미널/캡 | 4층 동박 패턴 + 스크류 터미널(`J3, L1, T1, T2`) + `C11‖C12` ESR | `50 ~ 150 mΩ` | 대전류 경로 접촉 저항 포함 |
-| $\hat{R}_{s,\text{eff}}$ — ④ 철손·다이오드 등가 | 페라이트 코어 철손 등가저항($P_{\text{core}} / I_{\text{rms}}^2$) + 데드타임 다이오드 손실 | `100 ~ 350 mΩ` | 1차 프로젝트 실물 파형 보정값(`0.85 Ω`)과 정합 |
-| 총합 $\hat{R}_{s,\text{eff}}$ | **실물 보드 온라인 추정 정상 범위** | **`0.30 ~ 0.90 Ω`** | 단순 DC 멀티미터 저항보다 크게 나오는 것이 물리적으로 정상 |
+| $\hat{L_k}$ | 외장 ETD29 인덕터 (`5.562 uH`) + 변압기 누설 (`0.603 uH`) | **`6.165 uH`** (LCR 단품 합) | PCB 배선 루프 인덕턴스 포함 시 실효 **`6.2 ~ 6.75 uH`** |
+| $\hat{R_{s,\text{eff}}}$ — ① MOSFET | 직렬로 동시에 도통하는 4개 MOSFET ($4 \times R_{DS(\text{on})}$) | `50.4 mΩ` (`IRFB3806`) / `72.0 mΩ` (`STP55NF06`) | 발열($60^\circ\text{C}$) 시 약 `1.25배` 상승 |
+| $\hat{R_{s,\text{eff}}}$ — ② 자성체 AC 동손 | 인덕터 + 변압기 리츠선 100 kHz AC 권선 저항 | `100 ~ 250 mΩ` | 변압기 단락 실측 `79.9 mΩ` + 인덕터 AC 저항 |
+| $\hat{R_{s,\text{eff}}}$ — ③ PCB/터미널/캡 | 4층 동박 패턴 + 스크류 터미널(`J3, L1, T1, T2`) + `C11‖C12` ESR | `50 ~ 150 mΩ` | 대전류 경로 접촉 저항 포함 |
+| $\hat{R_{s,\text{eff}}}$ — ④ 철손·다이오드 등가 | 페라이트 코어 철손 등가저항($P_{\text{core}} / I_{\text{rms}}^2$) + 데드타임 다이오드 손실 | `100 ~ 350 mΩ` | 1차 프로젝트 실물 파형 보정값(`0.85 Ω`)과 정합 |
+| 총합 $\hat{R_{s,\text{eff}}}$ | **실물 보드 온라인 추정 정상 범위** | **`0.30 ~ 0.90 Ω`** | 단순 DC 멀티미터 저항보다 크게 나오는 것이 물리적으로 정상 |
 
 ---
 
@@ -534,7 +534,7 @@ flowchart LR
 
 **Q4. 전압 지령을 바꿀 때 과도 구간에서 칼만 필터를 멈추는(Settling Gate) 이유는 무엇인가요?**
 
-> **A.** 출력 커패시터 $C_o = 470\,\mu\text{F}$ 때문에 전압이 변하는 동안에는 $I_{\text{DAB}} = I_2 + C_o \frac{dV_2}{dt}$ 가 되어, 부하 전류 센서 $I_2$ 만으로는 DAB 전달 전류를 알 수 없습니다. 또한 전해 커패시터 $C_o$ 용량 공차($\pm 20\%$)에 영향을 받지 않기 위해, $\lvert \Delta V_2 \rvert \le 50\,\text{mV}$ 로 안정화된 준정상상태($\frac{dV_2}{dt} \approx 0 \Rightarrow I_{\text{DAB}} \approx I_2$)에서만 필터를 갱신합니다.
+> **A.** 출력 커패시터 $C_o = 470\,\mu\text{F}$ 때문에 전압이 변하는 동안에는 $I_{\text{DAB}} = I_2 + C_o \frac{dV_2}{dt}$ 가 되어, 부하 전류 센서 $I_2$ 만으로는 DAB 전달 전류를 알 수 없습니다. 또한 전해 커패시터 $C_o$ 용량 공차($\pm 20$%)에 영향을 받지 않기 위해, $\lvert \Delta V_2 \rvert \le 50\,\text{mV}$ 로 안정화된 준정상상태($\frac{dV_2}{dt} \approx 0 \Rightarrow I_{\text{DAB}} \approx I_2$)에서만 필터를 갱신합니다.
 
 **Q5. STM32G474 같은 저가형 MCU의 `float32` 환경에서 수치 발산을 어떻게 막았나요?**
 
