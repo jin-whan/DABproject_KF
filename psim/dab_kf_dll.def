@@ -1,0 +1,6 @@
+LIBRARY dab_kf_dll.dll
+
+EXPORTS
+SimulationBegin
+SimulationEnd
+SimulationStep
