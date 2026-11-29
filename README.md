@@ -238,8 +238,8 @@ $$
 | :---: | :--- | :--- | :--- |
 | $\mathbf{x_k}$ | 상태 벡터 (State) | 우리가 실시간으로 알아내고 싶은 미지수 2개 | Stage 1: $[B, G]^T$, Stage 2: $[L_{k,\mu\text{H}}, R_s]^T$ |
 | $y_k$ | 관측량 (Measurement) | 보드 센서에서 읽은 측정값 (스칼라 1개) | `TMCS1100` 출력 전류 $I_{2,\text{ADC}}$ [A] |
-| $\mathbf{P_k}$ | 오차 공분산 행렬 ($2 \times 2$) | "현재 내 추정치 $\hat{\mathbf{x_k}}$ 가 얼마나 불확실한지" (분산) | 초기 $\mathbf{P_0} = \operatorname{diag}(4.0,\, 0.50)$ (처음엔 자신 없음) |
-| $\mathbf{Q}$ | 프로세스 노이즈 ($2 \times 2$) | "부품 값이 발열 등으로 미세하게 변할 수 있다"는 여유분 | $\mathbf{Q_{\text{EKF}}} = \operatorname{diag}(10^{-3},\, 10^{-3})$ |
+| $\mathbf{P_k}$ | 오차 공분산 행렬 ($2 \times 2$) | "현재 내 추정치 $\hat{\mathbf{x_k}}$ 가 얼마나 불확실한지" (분산) | 초기 $\mathbf{P_0} = \text{diag}(4.0,\, 0.50)$ (처음엔 자신 없음) |
+| $\mathbf{Q}$ | 프로세스 노이즈 ($2 \times 2$) | "부품 값이 발열 등으로 미세하게 변할 수 있다"는 여유분 | $\mathbf{Q_{\text{EKF}}} = \text{diag}(10^{-3},\, 10^{-3})$ |
 | $R$ | 측정 노이즈 분산 (스칼라) | 전류 센서 + ADC 리플·양자화 노이즈의 크기 ($\sigma_I^2$) | $R = 4 \times 10^{-3}\,\text{A}^2$ ($\sigma_I \approx 63\,\text{mA}$ 등가) |
 | $e_k$ | 혁신 (Innovation) | 실제 전류 $-$ 내 모델이 예측한 전류 ($y_k - \hat{y_k}$) | 추정치가 참값에 도달하면 `0 A` 에 수렴 |
 | $\mathbf{H_k}$ | 관측 행렬 / 야코비안 ($1 \times 2$) | "상태 $\mathbf{x}$ 가 1 변할 때 출력 전류 $I_2$ 가 얼마나 변하는가(기울기)" | $\left[\frac{\partial h}{\partial L_k},\; \frac{\partial h}{\partial R_s}\right]$ |
